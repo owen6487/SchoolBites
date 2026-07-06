@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Order {{ fooditem.name }} — SchoolBites{% endblock %}
+
+{% block content %}
+<div class="order-page">
+    <div class="order-container">
+        <!-- Item Preview -->
+        <div class="order-item-preview">
+            <div class="preview-image" style="background-image: url('{% if fooditem.image %}{{ fooditem.image.url }}{% else %}/static/images/placeholder.jpg{% endif %}');"></div>
+            <div class="preview-info">
+                <span class="preview-category">{{ fooditem.category|upper }}</span>
+                <h2>{{ fooditem.name }}</h2>
+                <p class="preview-desc">{{ fooditem.description }}</p>
+                <div class="preview-price">KSh {{ fooditem.price }}</div>
+            </div>
+        </div>
+
+        <!-- Order Form -->
+        <div class="order-form-section">
+            <h2><i class="fa-solid fa-clipboard-list"></i> Delivery Details</h2>
+            <p class="form-subtitle">Fill in your delivery information to place your order</p>
+
+            <form method="post" action="{% url 'order_food' fooditem.id %}">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="campus_location">
+                        <i class="fa-solid fa-location-dot"></i> Campus Location <span class="required">*</span>
+                    </label>
+                    <input type="text" id="campus_location" name="campus_location" 
+                           placeholder="e.g. Main Campus, South Campus" required
+                           value="{{ request.POST.campus_location }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="room">
+                        <i class="fa-solid fa-door-open"></i> Room / Office Number <span class="required">*</span>
+                    </label>
+                    <input type="text" id="room" name="room" 
+                           placeholder="e.g. Room A12, Office 204" required
+                           value="{{ request.POST.room }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="department">
+                        <i class="fa-solid fa-building-columns"></i> Department
+                    </label>
+                    <input type="text" id="department" name="department" 
+                           placeholder="e.g. Computer Science, Business"
+                           value="{{ request.POST.department }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">
+                        <i class="fa-solid fa-hashtag"></i> Quantity <span class="required">*</span>
+                    </label>
+                    <input type="number" id="quantity" name="quantity" 
+                           min="1" max="{{ fooditem.stock }}" value="1" required>
+                    <small class="form-hint">Available stock: {{ fooditem.stock }}</small>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="order-summary-box">
+                    <h3><i class="fa-solid fa-receipt"></i> Order Summary</h3>
+                    <div class="summary-row">
+                        <span>{{ fooditem.name }} <span id="summary-qty">x 1</span></span>
+                        <span>KSh <span id="summary-subtotal">{{ fooditem.price }}</span></span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Delivery Fee</span>
+                        <span>KSh 100</span>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>Estimated Total</span>
+                        <span>KSh <span id="summary-total">{{ total_estimate }}</span></span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'home' %}" class="btn-back">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Menu
+                    </a>
+                    <button type="submit" class="btn-place-order">
+                        <i class="fa-solid fa-check-circle"></i> Place Order
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

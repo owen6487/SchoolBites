@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Login — Food Delivery{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Log in to your account</p>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <ul class="errorlist">
+                        {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+            <ul class="errorlist" style="margin-bottom:1rem;">
+                {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary">Log In</button>
+    </form>
+
+    <div class="card-footer" style="margin-top:0.8rem;">
+        <a href="{% url 'password_reset_request' %}">Forgot password?</a>
+    </div>
+    <div class="card-footer">
+        No account? <a href="{% url 'register' %}">Sign up</a>
+    </div>
+</div>
+{% endblock %}

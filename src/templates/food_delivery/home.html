@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Home — SchoolBites{% endblock %}
+
+{% block content %}
+<div class="banner-section">
+    <div class="banner-content">
+        <div class="banner-badge">EXCLUSIVE FOR SCHOOL STUDENTS & STAFF</div>
+        <h1>Fresh Campus Food, Delivered Fast.</h1>
+        <p>Select your favorite cafeteria meals, pick your dorm hall or study desk delivery station, and get fresh food delivered right to your door.</p>
+    </div>
+</div>
+
+<div class="menu-container">
+    <div class="section-header">
+        <h2><i class="fa-solid fa-utensils"></i> Our Menu</h2>
+        <p>Browse our selection of fresh, delicious meals prepared daily</p>
+    </div>
+
+    <!-- Search Bar (server-side, no JS) -->
+    <form method="get" action="{% url 'home' %}" class="search-form">
+        <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" name="q" placeholder="Search for food items..." value="{{ search_query }}">
+            <button type="submit" class="btn-search">Search</button>
+        </div>
+    </form>
+    {% if search_query %}
+    <div class="search-results-info">
+        <p>Showing results for "<strong>{{ search_query }}</strong>" &mdash; 
+            <a href="{% url 'home' %}">Clear search</a>
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Food Cards Grid -->
+    <div class="food-cards-grid" id="food-grid">
+        {% for item in fooditems %}
+        <div class="food-card">
+            <div class="card-badge">{{ item.category|upper }}</div>
+            <div class="food-img" style="background-image: url('{% if item.image %}{{ item.image.url }}{% else %}/static/images/placeholder.jpg{% endif %}');"></div>
+            <div class="food-info">
+                <div class="food-header">
+                    <h3>{{ item.name }}</h3>
+                    <span class="price">KSh {{ item.price }}</span>
+                </div>
+                <p>{{ item.description }}</p>
+                {% if item.stock > 0 %}
+                    <span class="stock-badge in-stock">
+                        <i class="fa-solid fa-circle-check"></i> In Stock ({{ item.stock }})
+                    </span>
+                {% else %}
+                    <span class="stock-badge out-of-stock">
+                        <i class="fa-solid fa-circle-xmark"></i> Out of Stock
+                    </span>
+                {% endif %}
+                <div class="card-actions">
+                    {% if user.is_authenticated %}
+                        {% if item.stock > 0 %}
+                            <a href="{% url 'order_food' item.id %}" class="btn-order-now">
+                                <i class="fa-solid fa-paper-plane"></i> Order Now
+                            </a>
+                        {% else %}
+                            <span class="btn-order-now btn-disabled">
+                                <i class="fa-solid fa-ban"></i> Unavailable
+                            </span>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn-order-now btn-login-prompt">
+                            <i class="fa-solid fa-right-to-bracket"></i> Login to Order
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-items-message">
+            <i class="fa-solid fa-cookie-bite" style="font-size: 3.5rem; color: #a0aec0; margin-bottom: 1rem; display: block;"></i>
+            <h3>No Food Items Available</h3>
+            <p>Our kitchen is currently preparing fresh meals. Please check back shortly!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

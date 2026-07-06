@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}My Orders — SchoolBites{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fa-solid fa-bag-shopping"></i> My Orders</h1>
+        <p>Track all your past and current orders</p>
+    </div>
+
+    {% if orders %}
+    <div class="table-wrap">
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Location</th>
+                    <th>Date</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                {% with first_item=order.orderitem_set.first %}
+                <tr>
+                    <td class="item-cell">
+                        {% if first_item and first_item.fooditem.image %}
+                            <img src="{{ first_item.fooditem.image.url }}" alt="{{ first_item.fooditem.name }}" class="order-thumb">
+                        {% else %}
+                            <div class="order-thumb order-thumb-placeholder"><i class="fa-solid fa-utensils"></i></div>
+                        {% endif %}
+                        <span class="item-name">
+                            {% if first_item %}{{ first_item.fooditem.name }}{% else %}—{% endif %}
+                            {% if order.orderitem_set.count > 1 %}
+                                <small>+{{ order.orderitem_set.count|add:"-1" }} more</small>
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td>{{ order.campus_location }}</td>
+                    <td>{{ order.created_at|date:"d M Y" }}</td>
+                    <td class="total-cell">KSh {{ order.total }}</td>
+                    <td><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></td>
+                </tr>
+                {% endwith %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon"><i class="fa-solid fa-bowl-food"></i></div>
+        <p>You haven't placed any orders yet.</p>
+        <a href="{% url 'home' %}" class="btn btn-primary" style="margin-top:1.2rem;display:inline-flex;width:auto;">Browse Menu</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
