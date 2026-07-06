@@ -10,7 +10,7 @@ from .forms import FoodItemForm
 @login_required
 
 def food_list(request):
-    if not _staff_or_admin(request):
+    if not _is_admin(request):
         messages.error(request, "You are not authorized to access this page.")
         return redirect("home")
     fooditems = FoodItem.objects.all()
@@ -19,14 +19,13 @@ def food_list(request):
 
 
 
-
-def _staff_or_admin(request):
-    return request.user.role in ("STAFF", "ADMIN")
+def _is_admin(request):
+    return request.user.role == "ADMIN"
 
 
 @login_required
 def add_food_item(request):
-    if not _staff_or_admin(request):
+    if not _is_admin(request):
         messages.error(request, "You are not authorized to access this page.")
         return redirect("home")
     if request.method == 'POST':
@@ -42,7 +41,7 @@ def add_food_item(request):
 
 @login_required
 def update_food_item(request, id):
-    if not _staff_or_admin(request):
+    if not _is_admin(request):
         messages.error(request, "You are not authorized to access this page.")
         return redirect("home")
     fooditem = get_object_or_404(FoodItem, id=id)
@@ -60,7 +59,7 @@ def update_food_item(request, id):
 
 @login_required
 def delete_food_item(request, id):
-    if not _staff_or_admin(request):
+    if not _is_admin(request):
         messages.error(request, "You are not authorized to access this page.")
         return redirect("home")
     fooditem = get_object_or_404(FoodItem, id=id)

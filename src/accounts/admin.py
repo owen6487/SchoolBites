@@ -12,7 +12,7 @@ class CustomUserAdmin(UserAdmin):
         (None, {'fields': ('role',)}),
     )
     add_fieldsets = UserAdmin.add_fieldsets + (
-        (None, {'fields': ('role',)}),
+        (None, {'fields': ('email', 'role',)}),
     )
 
 admin.site.register(User, CustomUserAdmin)

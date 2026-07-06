@@ -10,7 +10,6 @@ from food_staff.models import FoodItem
 
 @login_required
 def order_food(request, food_id):
-    """Single-item order: show form (GET) or create order (POST)."""
     fooditem = get_object_or_404(FoodItem, id=food_id, status='Available')
 
     if request.method == 'POST':
@@ -18,28 +17,29 @@ def order_food(request, food_id):
         room = request.POST.get('room', '').strip()
         department = request.POST.get('department', '').strip()
 
-        # Quantity: clamp between 1 and available stock
         try:
             qty = max(1, min(int(request.POST.get('quantity', 1)), fooditem.stock))
-        except ValueError:
+        except (ValueError, TypeError):
             qty = 1
 
-        # Validation
+        total_estimate = (fooditem.price * qty) + 100
+
         if not campus_location:
             messages.error(request, "Campus location is required.")
             return render(request, 'orders/order_food.html', {
                 'fooditem': fooditem,
-                'total_estimate': fooditem.price + 100,
+                'total_estimate': total_estimate,
+                'qty': qty,
             })
 
         if not room:
             messages.error(request, "Room / Office number is required.")
             return render(request, 'orders/order_food.html', {
                 'fooditem': fooditem,
-                'total_estimate': fooditem.price + 100,
+                'total_estimate': total_estimate,
+                'qty': qty,
             })
 
-        # Create the order
         order = Order.objects.create(
             customer=request.user,
             campus_location=campus_location,
@@ -55,7 +55,6 @@ def order_food(request, food_id):
             subtotal=fooditem.price * qty,
         )
 
-        # Recalculate order totals and deduct stock
         order.subtotal = order.calculate_subtotal()
         order.total = order.calculate_total()
         order.save()
@@ -65,16 +64,14 @@ def order_food(request, food_id):
         messages.success(request, f"Order #{order.pk} placed successfully!")
         return redirect('my_orders')
 
-    # GET: Show order form
     return render(request, 'orders/order_food.html', {
         'fooditem': fooditem,
         'total_estimate': fooditem.price + 100,
+        'qty': 1,
     })
-
 
 
 @login_required
 def my_orders(request):
-    """Customer views all their own orders."""
     orders = Order.objects.filter(customer=request.user).order_by('-created_at')
     return render(request, 'orders/my_orders.html', {'orders': orders})

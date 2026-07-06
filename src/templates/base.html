@@ -24,14 +24,12 @@
                 {% if user.role == 'ADMIN' %}
                     <span class="role-badge badge-admin">Admin</span>
                     <a href="/admin/">Admin Panel</a>
-                {% elif user.role == 'STAFF' %}
-                    <span class="role-badge badge-staff">Staff</span>
-                    <a href="/admin/">Admin Panel</a>
                 {% else %}
-                    <span class="role-badge badge-customer">Customer</span>
-                    <a href="{% url 'my_orders' %}">My Orders</a>
+                    <a href="{% url 'home' %}">Home</a>
+                  
                 {% endif %}
-                <a href="{% url 'home' %}">Home</a>
+                  
+                <a href="{% url 'my_orders' %}">My Orders</a>
                 <a href="{% url 'logout' %}" class="btn-nav">Logout</a>
             {% else %}
                 <a href="{% url 'login' %}">Login</a>
@@ -54,7 +52,8 @@
     </main>
 
     <footer>
-        &copy; 2026 FoodDelivery &mdash; Serving campus, one meal at a time <i class="fa-solid fa-utensils"></i>
+        <div>&copy; 2026 FoodDelivery &mdash; Serving campus, one meal at a time <i class="fa-solid fa-utensils"></i></div>
+        <div style="margin-top: 5px; font-size: 0.9em; opacity: 0.8;"><strong>Note: Payment is strictly on delivery.</strong></div>
     </footer>
 </body>
 </html>

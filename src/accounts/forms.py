@@ -7,7 +7,7 @@ from .models import User
 
 
 class CustomUserCreationForm(UserCreationForm):
-    class Meta(UserCreationForm.Meta):
+    class Meta:
         model = User
         fields = ('username', 'email', 'role')
 
@@ -15,7 +15,7 @@ class CustomUserCreationForm(UserCreationForm):
 class CustomUserChangeForm(UserChangeForm):
     class Meta:
         model = User
-        fields = ('username', 'email', 'role')
+        fields = '__all__'
 
 
 
@@ -55,40 +55,3 @@ class LoginForm(forms.Form):
 
     def get_user(self):
         return self.user
-
-
-
-class PasswordResetRequestForm(forms.Form):
-    email = forms.EmailField(label="Your email address")
-
-
-
-class PasswordResetCodeForm(forms.Form):
-    code = forms.CharField(
-        max_length=6,
-        min_length=6,
-        label="6-digit code",
-        widget=forms.TextInput(attrs={'placeholder': '000000', 'autocomplete': 'one-time-code'}),
-    )
-
-
-
-class SetNewPasswordForm(forms.Form):
-    new_password1 = forms.CharField(
-        label="New password",
-        widget=forms.PasswordInput,
-        min_length=8,
-    )
-    new_password2 = forms.CharField(
-        label="Confirm new password",
-        widget=forms.PasswordInput,
-        min_length=8,
-    )
-
-    def clean(self):
-        cleaned = super().clean()
-        p1 = cleaned.get('new_password1')
-        p2 = cleaned.get('new_password2')
-        if p1 and p2 and p1 != p2:
-            raise forms.ValidationError("Passwords do not match.")
-        return cleaned
