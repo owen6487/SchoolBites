@@ -16,6 +16,7 @@ def order_food(request, food_id):
         campus_location = request.POST.get('campus_location', '').strip()
         room = request.POST.get('room', '').strip()
         department = request.POST.get('department', '').strip()
+        phone_number = request.POST.get('phone_number', '').strip()
 
         try:
             qty = max(1, min(int(request.POST.get('quantity', 1)), fooditem.stock))
@@ -39,12 +40,20 @@ def order_food(request, food_id):
                 'total_estimate': total_estimate,
                 'qty': qty,
             })
+        if not phone_number:    
+            messages.error(request, "Phone number is required.")
+            return render(request, 'orders/order_food.html', {
+                'fooditem': fooditem,
+                'total_estimate': total_estimate,
+                'qty': qty,
+            })    
 
         order = Order.objects.create(
             customer=request.user,
             campus_location=campus_location,
             room=room,
             department=department,
+            phone_number=phone_number,
         )
 
         OrderItem.objects.create(
