@@ -31,6 +31,28 @@ class Order(models.Model):
     delivered_at = models.DateTimeField(null=True, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.__original_status = self.status
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        
+        if self.pk:
+            old_status = self.__original_status
+            new_status = self.status
+            
+            if old_status == 'Delivered' and new_status in ['Pending', 'Cancelled', 'Accepted']:
+                raise ValidationError({'status': "A delivered order cannot be changed back to pending."})
+            
+            if old_status == 'Cancelled' and new_status in ['Delivered', 'Accepted', 'Pending']:
+                raise ValidationError({'status': "A cancelled order cannot be changed to delivered or accepted."})
+                
+            if old_status == 'Accepted' and new_status in [ 'Pending', 'Cancelled']:
+                raise ValidationError({'status': "An accepted order cannot be changed to pending or cancelled."})
+                
+        super().clean()
+
     def calculate_subtotal(self):
         return sum(item.subtotal for item in self.orderitem_set.all())
 

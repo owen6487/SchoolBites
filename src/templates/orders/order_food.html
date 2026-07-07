@@ -71,14 +71,18 @@
                 <div class="order-summary-box">
                     <h3><i class="fa-solid fa-receipt"></i> Order Summary</h3>
                     <div class="summary-row">
-                        <span>Price per item: {{ fooditem.name }}</span>
-                        <span>KSh {{ fooditem.price }}</span>
+                        <span>Price for <span id="display_quantity">1</span>x {{ fooditem.name }}</span>
+                        <span>KSh <span id="item_price">{{ fooditem.price }}</span></span>
                     </div>
                     <div class="summary-row">
                         <span>Delivery Fee</span>
-                        <span>KSh 100</span>
+                        <span>KSh <span id="delivery_fee">100.00</span></span>
                     </div>
-                    <div class="summary-row">
+                    <div class="summary-row" style="font-weight: bold; border-top: 1px solid #eee; padding-top: 0.8rem; margin-top: 0.5rem;">
+                        <span>Total to Pay</span>
+                        <span>KSh <span id="total_price"></span></span>
+                    </div>
+                    <div class="summary-row" style="margin-top: 0.5rem; opacity: 0.8; font-size: 0.9em;">
                         <span><em>* Payment is on delivery</em></span>
                     </div>
                 </div>
@@ -95,5 +99,37 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const quantityInput = document.getElementById('quantity');
+        const itemPriceElement = document.getElementById('item_price');
+        const totalPriceElement = document.getElementById('total_price');
+        const displayQuantityElement = document.getElementById('display_quantity');
+        
+        const pricePerItem = parseFloat('{{ fooditem.price }}');
+        const deliveryFee = 100.00;
+        
+        function updateSummary() {
+            let quantity = parseInt(quantityInput.value);
+            if (isNaN(quantity) || quantity < 1) {
+                quantity = 1;
+            }
+            
+            const itemSubtotal = pricePerItem * quantity;
+            const total = itemSubtotal + deliveryFee;
+            
+            displayQuantityElement.textContent = quantity;
+            itemPriceElement.textContent = itemSubtotal.toFixed(2);
+            totalPriceElement.textContent = total.toFixed(2);
+        }
+
+        quantityInput.addEventListener('input', updateSummary);
+        quantityInput.addEventListener('change', updateSummary);
+        
+        // Initial calculation
+        updateSummary();
+    });
+</script>
 
 {% endblock %}
